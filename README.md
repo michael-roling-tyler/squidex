@@ -25,6 +25,34 @@ Current Version ![GitHub release](https://img.shields.io/github/release/squidex/
 * [MongoDB](https://www.mongodb.com/), PostgreSQL, MySQL or SQLServer
 * [.NET 8 SDK](https://dotnet.microsoft.com/download#/current) (Already part of Visual Studio 2022 v17.8)
 
+## Okta JWT API authentication (resource-server mode)
+
+Squidex can validate Okta-issued JWT access tokens for API requests without replacing the built-in IdentityServer. This is intended for API access only (no management UI login).
+
+### Configuration
+
+Set the following environment variables (or configure the `auth:okta` section in `appsettings.json`) to enable Okta JWT validation:
+
+```bash
+AUTH__OKTA__ENABLED=true
+AUTH__OKTA__AUTHORITY=https://{yourOktaDomain}/oauth2/{authorizationServerId}
+AUTH__OKTA__AUDIENCE=api://default
+AUTH__OKTA__GROUPCLAIM=groups
+AUTH__OKTA__GROUPPREFIX=squidex:
+```
+
+Multiple audiences can be supplied via `AUTH__OKTA__AUDIENCES__0`, `AUTH__OKTA__AUDIENCES__1`, etc.
+
+### Group-to-permission mapping
+
+Permissions are derived from Okta group claims using the default format:
+
+```
+squidex:{app}:{role}
+```
+
+Supported role values are `owner`, `admin`, `editor`, `developer`, and `reader` (with `admin` mapped to the closest built-in role). For example, `squidex:my-app:editor` grants editor permissions for the `my-app` app. If a token has no app-specific group but includes `squidex:global:admin`, it is granted global admin permissions; otherwise the token is authenticated but unauthorized for protected operations (403).
+
 ## Deployment Options
 
 | Platform | Documentation | Quicklink | 

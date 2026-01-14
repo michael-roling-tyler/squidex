@@ -6,6 +6,8 @@
 // ==========================================================================
 
 using System.Security.Claims;
+using Microsoft.Extensions.Options;
+using Squidex.Config.Authentication;
 using Squidex.Shared;
 using Squidex.Shared.Identity;
 
@@ -13,7 +15,9 @@ namespace Squidex.Web.Pipeline;
 
 public class ApiPermissionUnifierTests
 {
-    private readonly ApiPermissionUnifier sut = new ApiPermissionUnifier();
+    private readonly ApiPermissionUnifier sut = new ApiPermissionUnifier(
+        Options.Create(new OktaAuthOptions()),
+        new OktaPermissionMapper(Options.Create(new OktaAuthOptions())));
 
     [Theory]
     [InlineData("administrator")]
