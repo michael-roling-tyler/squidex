@@ -15,6 +15,13 @@ public static class AuthenticationServices
     public static void AddSquidexAuthentication(this IServiceCollection services, IConfiguration config)
     {
         var identityOptions = config.GetSection("identity").Get<MyIdentityOptions>() ?? new ();
+        var oktaOptions = config.GetSection("auth:okta").Get<OktaAuthOptions>() ?? new ();
+
+        services.Configure<OktaAuthOptions>(config,
+            "auth:okta");
+
+        services.AddSingletonAs<OktaPermissionMapper>()
+            .AsSelf();
 
         services.AddAuthentication()
             .AddSquidexCookies(config)
@@ -22,6 +29,7 @@ public static class AuthenticationServices
             .AddSquidexExternalGoogleAuthentication(identityOptions)
             .AddSquidexExternalMicrosoftAuthentication(identityOptions)
             .AddSquidexExternalOdic(identityOptions)
+            .AddSquidexOktaJwtAuthentication(oktaOptions)
             .AddSquidexIdentityServerAuthentication(identityOptions, config);
     }
 
